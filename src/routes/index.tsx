@@ -1,111 +1,64 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
-import { ArrowRight, ArrowUpRight, Mail, Linkedin, Github, Menu, Star } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+
+import { Pal } from "@/components/space/Pal";
+import { Starfield } from "@/components/space/Starfield";
+import { startSpaceEngine } from "@/components/space/engine";
 import turnoGo from "@/assets/turnoGo.png";
 import totalImport1 from "@/assets/totalimport1.png";
-import jfrTecno from "@/assets/jfr.jpeg";
 import jfr1 from "@/assets/jfr-1.jpg";
 import jfr2 from "@/assets/jfr-2.jpg";
 import jfr3 from "@/assets/jfr-3.jpg";
 import jfr4 from "@/assets/jfr-4.jpg";
 
-const FEATURED_IMAGES: Record<string, string> = {
-  turnogo: turnoGo,
-  totalimport: totalImport1,
-  jfr: jfrTecno,
-};
-
-const JFR_IMAGES = [jfr1, jfr2, jfr3, jfr4];
+const MAIL =
+  "mailto:roccolavecchia.rl@gmail.com?subject=Postulaci%C3%B3n%20Full%20Stack%20%E2%80%94%20Rocco%20Lavecchia";
+const LINKEDIN = "https://www.linkedin.com/in/rocco-lavecchia-58089917a/";
+const GITHUB = "https://github.com/lavecchiarocco";
 
 const NAV = [
-  { label: "Sobre Mí", href: "#sobre-mi" },
-  { label: "Habilidades", href: "#habilidades" },
   { label: "Proyectos", href: "#proyectos" },
+  { label: "Stack", href: "#habilidades" },
+  { label: "Sobre mí", href: "#sobre-mi" },
   { label: "Contacto", href: "#contacto" },
 ];
 
-type TechItem = { name: string; projects?: string[]; note?: string };
-type StackGroup = {
-  label: string;
-  description?: string;
-  footnote?: string;
-  items: TechItem[];
-};
-
-const BACKEND_STACK: StackGroup = {
-  label: "Backend",
-  items: [
-    { name: "Python", projects: ["TurnoGo", "TotalImport"] },
-    { name: "FastAPI", projects: ["TurnoGo", "TotalImport"] },
-    { name: "SQLAlchemy", projects: ["TurnoGo", "TotalImport"] },
-    { name: "Pydantic", projects: ["TurnoGo", "TotalImport"] },
-    { name: "Alembic", projects: ["TotalImport"] },
-  ],
-};
-
-const DATA_STACK: StackGroup = {
-  label: "Datos",
-  description: "Integridad y consultas",
-  footnote: "Constraint GiST para evitar turnos solapados en TurnoGo",
-  items: [
-    { name: "PostgreSQL", note: "constraint GiST", projects: ["TurnoGo"] },
-    { name: "SQL", projects: ["TurnoGo"] },
-  ],
-};
-
-const FRONTEND_STACK: StackGroup = {
-  label: "Frontend",
-  description: "La interfaz que consume la API",
-  items: [
-    { name: "React", projects: ["TurnoGo", "TotalImport", "Epotifai"] },
-    { name: "TypeScript", projects: ["TurnoGo", "TotalImport"] },
-    { name: "Tailwind", projects: ["TurnoGo", "TotalImport"] },
-    { name: "TanStack Query", projects: ["TotalImport"] },
-    { name: "Vite", projects: ["TurnoGo", "TotalImport"] },
-  ],
-};
-
-const TOOLS_STACK: StackGroup = {
-  label: "Herramientas",
-  items: [
-    { name: "Git" },
-    { name: "Vercel", projects: ["JFR Tecno", "iTecnología"] },
-    { name: "Sanity", projects: ["JFR Tecno"] },
-  ],
-};
-
-const CORE_STACK = [BACKEND_STACK, DATA_STACK, FRONTEND_STACK, TOOLS_STACK] as const;
-const ALSO_USED = ["HTML", "CSS", "JavaScript"];
-
-interface Project {
+type Project = {
+  slug: string;
   name: string;
+  sector: string;
   description: string;
   stack: string[];
-  tag: string;
-  href: string;
-  featured?: boolean;
-  slug?: string;
-  github?: { frontend: string; backend: string };
-}
+  url: string;
+  images: string[];
+  tagline: string;
+  plate: "blue" | "gold";
+  groups: [label: string, items: string[]][];
+  fact: [big: string, small: string];
+};
 
 const PROJECTS: Project[] = [
   {
+    slug: "turnogo",
     name: "TurnoGo",
+    sector: "SECTOR 02 · BACKEND + FRONTEND",
     description:
       "SaaS de reserva de turnos: dos clientes no pueden tomar el mismo horario. API en FastAPI con PostgreSQL, autenticación con OTP, webhooks firmados de Mercado Pago y cliente React + TypeScript. Una constraint GiST en la base garantiza la integridad y 122 tests cubren el flujo de reserva.",
     stack: ["Python", "FastAPI", "PostgreSQL", "SQLAlchemy", "React", "TypeScript", "Tailwind CSS"],
-    tag: "Backend + Frontend",
-    featured: true,
-    slug: "turnogo",
-    href: "https://www.turnogo.app/",
-    github: {
-      frontend: "https://github.com/wyn-code/TurnoGo",
-      backend: "https://github.com/wyn-code/TurnoGo_back",
-    },
+    url: "https://www.turnogo.app/",
+    images: [turnoGo],
+    tagline: "SaaS de reserva de turnos",
+    plate: "blue",
+    groups: [
+      ["Backend", ["Python", "FastAPI", "PostgreSQL", "SQLAlchemy"]],
+      ["Frontend", ["React", "TypeScript", "Tailwind CSS"]],
+    ],
+    fact: ["122", "tests"],
   },
   {
-    name: "TotalImport — Calculadora de Impuestos",
+    slug: "totalimport",
+    name: "TotalImport",
+    sector: "SECTOR 03 · BACKEND + FRONTEND",
     description:
       "Compara en paralelo los 3 regímenes aduaneros para importar a Argentina. Motor de cálculo puro, alícuotas como YAML editables sin redeploy, dólar del BCRA con fallback y comparativa exportable a PDF.",
     stack: [
@@ -119,714 +72,429 @@ const PROJECTS: Project[] = [
       "Recharts",
       "jsPDF",
     ],
-    tag: "Backend + Frontend",
-    featured: true,
-    slug: "totalimport",
-    href: "https://calculadora-impuestos.vercel.app/",
-    github: {
-      frontend: "https://github.com/lavecchiarocco/Calculadora-Impuestos/tree/main/frontend",
-      backend: "https://github.com/lavecchiarocco/Calculadora-Impuestos/tree/main/backend",
-    },
+    url: "https://calculadora-impuestos.vercel.app/",
+    images: [totalImport1],
+    tagline: "Calculadora de importación",
+    plate: "gold",
+    groups: [
+      ["Backend", ["FastAPI", "Python"]],
+      [
+        "Frontend",
+        ["React", "TypeScript", "Tailwind CSS", "TanStack Query", "Zod", "Recharts", "jsPDF"],
+      ],
+    ],
+    fact: ["3", "regímenes"],
   },
   {
+    slug: "jfr",
     name: "JFR Tecno",
+    sector: "SECTOR 04 · FRONTEND + CMS",
     description:
       "Catálogo de monitores portátiles con Sanity como CMS headless: productos y precios se actualizan sin tocar código. Fichas de producto, checkout por WhatsApp, envíos a todo el país y deploy en Vercel.",
     stack: ["Sanity", "Vercel", "WhatsApp"],
-    tag: "Frontend + CMS",
-    featured: true,
-    slug: "jfr",
-    href: "https://catalogo-jfrtecno.vercel.app/",
+    url: "https://catalogo-jfrtecno.vercel.app/",
+    images: [jfr1, jfr2, jfr3, jfr4],
+    tagline: "Catálogo con CMS headless",
+    plate: "blue",
+    groups: [["Stack", ["Sanity", "Vercel", "WhatsApp"]]],
+    fact: ["CMS", "headless"],
   },
+];
+
+const MINOR = [
   {
+    kind: "WEB APP",
     name: "Epotifai",
     description:
       "App en React para agregar, buscar y reproducir canciones de YouTube. El usuario carga canciones por URL, las visualiza en una lista personalizada y lleva un conteo de reproducciones por tema.",
     stack: ["React", "JavaScript"],
-    tag: "Web App",
-    href: "https://react-project-seven-tan.vercel.app/",
+    url: "https://react-project-seven-tan.vercel.app/",
   },
   {
+    kind: "FRONTEND",
     name: "iTecnología",
     description:
       "Link-in-bio para una Apple Premium Store con formulario de plan de canje: valida capacidad y batería y arma el mensaje listo para WhatsApp. HTML, CSS y JavaScript vanilla, deployado en Vercel.",
     stack: ["HTML", "CSS", "JavaScript", "Vercel"],
-    tag: "Frontend",
-    href: "https://itecnologia.vercel.app/",
+    url: "https://itecnologia.vercel.app/",
   },
 ];
 
-const SOCIALS = [
-  { label: "Email", href: "mailto:roccolavecchia.rl@gmail.com", icon: Mail },
+const BOTH = "TurnoGo · TotalImport";
+
+const STACK: { group: string; code: string; items: [name: string, where: string][] }[] = [
   {
-    label: "LinkedIn",
-    href: "https://www.linkedin.com/in/rocco-lavecchia-58089917a/",
-    icon: Linkedin,
+    group: "Backend",
+    code: "B",
+    items: [
+      ["Python", BOTH],
+      ["FastAPI", BOTH],
+      ["SQLAlchemy", BOTH],
+      ["Pydantic", BOTH],
+      ["Alembic", "TotalImport"],
+    ],
   },
-  { label: "GitHub", href: "https://github.com/lavecchiarocco", icon: Github },
+  {
+    group: "Datos",
+    code: "D",
+    items: [
+      ["PostgreSQL", "constraint GiST — TurnoGo"],
+      ["SQL", "TurnoGo"],
+    ],
+  },
+  {
+    group: "Frontend",
+    code: "F",
+    items: [
+      ["React", `${BOTH} · Epotifai`],
+      ["TypeScript", BOTH],
+      ["Tailwind", BOTH],
+      ["TanStack Query", "TotalImport"],
+      ["Vite", BOTH],
+    ],
+  },
+  {
+    group: "Herramientas",
+    code: "H",
+    items: [
+      ["Git", ""],
+      ["Vercel", "JFR Tecno · iTecnología"],
+      ["Sanity", "JFR Tecno"],
+    ],
+  },
+];
+
+const FLOW = [
+  ["Python · FastAPI", "API REST y reglas de negocio"],
+  ["PostgreSQL", "Modelo de datos e integridad GiST"],
+  ["React · TypeScript", "Interfaz y disponibilidad en vivo"],
+];
+
+const DECISIONS = [
+  [
+    "TurnoGo",
+    "Integridad en la base",
+    "En TurnoGo los turnos solapados se previenen con una constraint GiST, no solo con validación en la UI.",
+  ],
+  [
+    "TotalImport",
+    "Reglas como datos",
+    "En TotalImport las alícuotas viven en YAML y se editan desde /api/config, sin redeploy.",
+  ],
+  [
+    "JFR Tecno",
+    "Contenido fuera del código",
+    "En JFR Tecno el catálogo se actualiza desde Sanity, separando el CMS de la interfaz.",
+  ],
+];
+
+/** Un punto del indicador lateral por cada sector de la página. */
+const SECTOR_NAMES = [
+  "Inicio",
+  ...PROJECTS.map((p) => p.name),
+  "Proyectos menores",
+  "Stack",
+  "Sobre mí",
 ];
 
 export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: "Rocco Lavecchia — Full Stack Junior | Backend Python" },
-      {
-        name: "description",
-        content:
-          "Desarrollador Full Stack junior con foco en backend Python. Graduado de la UTN. Casos reales: TurnoGo (FastAPI + PostgreSQL, 122 tests), TotalImport y JFR Tecno. Busco mi primer rol.",
-      },
-      {
-        property: "og:title",
-        content: "Rocco Lavecchia — Full Stack Junior | Backend Python",
-      },
-      {
-        property: "og:description",
-        content:
-          "Graduado de la UTN. Backend en Python, FastAPI y PostgreSQL; frontend en React y TypeScript. Tres casos en producción. Busco mi primer rol.",
-      },
-      { property: "og:type", content: "website" },
-      { property: "og:url", content: "https://portfolio-rocco.vercel.app/" },
-    ],
-  }),
-  component: Portfolio,
+  component: HomePage,
 });
 
-function Portfolio() {
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Person",
-    name: "Rocco Lavecchia",
-    jobTitle: "Full Stack Junior · foco Backend Python",
-    url: "https://portfolio-rocco.vercel.app/",
-    sameAs: [
-      "https://www.linkedin.com/in/rocco-lavecchia-58089917a/",
-      "https://github.com/lavecchiarocco",
-    ],
-    alumniOf: "Tecnicatura Universitaria en Programación — UTN",
-    knowsAbout: [
-      "Python",
-      "FastAPI",
-      "PostgreSQL",
-      "SQLAlchemy",
-      "React",
-      "TypeScript",
-      "Tailwind CSS",
-      "Sanity",
-    ],
-  };
+function HomePage() {
+  const root = useRef<HTMLDivElement>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => (root.current ? startSpaceEngine(root.current) : undefined), []);
+
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-      <Navbar />
+    <div ref={root} className="space">
+      <div className="sky">
+        <Starfield />
+      </div>
+      <canvas id="jump" className="sky" aria-hidden="true" />
+
+      <header>
+        <a href="#top">RL · Rocco Lavecchia</a>
+        <button
+          id="menu"
+          type="button"
+          aria-expanded={menuOpen}
+          aria-controls="nav"
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          Menú
+        </button>
+        <nav id="nav" className={menuOpen ? "open" : undefined}>
+          {NAV.map((item) => (
+            <a key={item.href} href={item.href} onClick={() => setMenuOpen(false)}>
+              {item.label}
+            </a>
+          ))}
+        </nav>
+      </header>
+
+      <div id="hud">
+        {SECTOR_NAMES.map((name) => (
+          <button key={name} type="button" tabIndex={-1} aria-label={name} />
+        ))}
+      </div>
+      <button id="mode" type="button">
+        Modo lectura
+      </button>
+      <Pal />
+
       <main>
-        <Hero />
-        <About />
-        <Projects />
-        <Contact />
+        <section className="sector" id="top">
+          <div className="pin">
+            <div className="deep">
+              <p className="label">SECTOR 01 · ARGENTINA</p>
+              <h1>ROCCO</h1>
+              <div className="glass tilt">
+                <p className="sub">Lavecchia · Full Stack Junior · foco Backend Python</p>
+                <p className="txt">
+                  Construyo la API en Python con FastAPI y PostgreSQL y después la pantalla en React
+                  y TypeScript. Graduado de la UTN, busco mi primera oportunidad en Argentina o
+                  remoto para LatAm.
+                </p>
+                <p className="status">
+                  <i aria-hidden="true" />
+                  Busco mi primer rol
+                </p>
+                <div className="acts">
+                  <a className="btn gold" href="#proyectos">
+                    Ver proyectos
+                  </a>
+                  <CvLink />
+                </div>
+                <p className="proof">
+                  <span>3 casos en producción</span>
+                  <span>122 tests en TurnoGo</span>
+                  <span>Graduado UTN</span>
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div id="crawl">
+          <div id="stage">
+            <div id="plane">
+              <div id="roll">
+                {PROJECTS.map((project, index) => (
+                  <ProjectSector
+                    key={project.slug}
+                    project={project}
+                    id={index === 0 ? "proyectos" : undefined}
+                  />
+                ))}
+
+                <Sector>
+                  <p className="label">SECTOR 05 · PROYECTOS MENORES</p>
+                  <h2 className="head">Otras órbitas</h2>
+                  <div className="minor">
+                    {MINOR.map((p) => (
+                      <article key={p.name} className="card">
+                        <p className="label">{p.kind}</p>
+                        <h3>{p.name}</h3>
+                        <p>{p.description}</p>
+                        <Tags items={p.stack} />
+                        <a href={p.url} target="_blank" rel="noopener noreferrer">
+                          Ver proyecto
+                        </a>
+                      </article>
+                    ))}
+                  </div>
+                </Sector>
+
+                <Sector id="habilidades">
+                  <p className="label">SECTOR 06 · COORDENADAS DE NAVEGACIÓN</p>
+                  <h2 className="head">Stack</h2>
+                  <div className="route">
+                    {FLOW.map(([name, role]) => (
+                      <div key={name}>
+                        <i aria-hidden="true" />
+                        <b>{name}</b>
+                        <small>{role}</small>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="coords">
+                    {STACK.map((g) => (
+                      <div key={g.group}>
+                        <h3>{g.group}</h3>
+                        <ul>
+                          {g.items.map(([name, where], i) => (
+                            <li key={name}>
+                              <code>
+                                {g.code}-0{i + 1}
+                              </code>
+                              <div>
+                                <span>{name}</span>
+                                <small>{where}</small>
+                              </div>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+                  <p className="also">
+                    <b>también uso</b> HTML · CSS · JavaScript
+                  </p>
+                  <p className="also">
+                    <b>POST /api/turnos</b> 201 Created {"//"} solapes: 0 · constraint GiST
+                  </p>
+                </Sector>
+
+                <Sector id="sobre-mi">
+                  <p className="label">SECTOR 07 · DESTINO FINAL</p>
+                  <h2 className="head">Sobre mí</h2>
+                  <div className="dest">
+                    <div>
+                      <p>
+                        Graduado de la Tecnicatura Universitaria en Programación (UTN). Trabajo el
+                        modelo de datos y la API en Python, FastAPI y PostgreSQL, y la interfaz en
+                        React y TypeScript.
+                      </p>
+                      <p style={{ marginTop: 12 }}>
+                        Busco mi primer rol en un equipo donde pueda aportar desde el primer día y
+                        seguir creciendo en backend.
+                      </p>
+                    </div>
+                    <ul className="dec" aria-label="Cómo pienso">
+                      {DECISIONS.map(([project, title, text]) => (
+                        <li key={project}>
+                          <small>{project}</small>
+                          <b>{title}</b>
+                          {text}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div id="contacto">
+                    <h3>¿Necesitás backend y frontend en la misma persona?</h3>
+                    <p style={{ maxWidth: "62ch", marginTop: 12 }}>
+                      Soy graduado de la UTN y busco mi primer rol como Full Stack Junior, con foco
+                      en backend Python. Argentina — presencial, híbrido o remoto para LatAm.
+                    </p>
+                    <div className="acts">
+                      <a className="btn gold" href={MAIL}>
+                        Escribime
+                      </a>
+                      <a className="btn" href={LINKEDIN} target="_blank" rel="noopener noreferrer">
+                        LinkedIn
+                      </a>
+                      <a className="btn" href={GITHUB} target="_blank" rel="noopener noreferrer">
+                        GitHub
+                      </a>
+                      <CvLink />
+                    </div>
+                    <p className="proof">roccolavecchia.rl@gmail.com</p>
+                  </div>
+                </Sector>
+              </div>
+            </div>
+          </div>
+        </div>
       </main>
-      <Footer />
+
+      <footer>
+        <span>© {new Date().getFullYear()} Rocco Lavecchia</span>
+        <a href="#top">Volver al sector 01</a>
+      </footer>
     </div>
   );
 }
 
-/* ───────────────────────── Navbar ───────────────────────── */
-function Navbar() {
-  const [open, setOpen] = useState(false);
+function CvLink() {
   return (
-    <header className="sticky top-0 z-50 border-b border-border/60 bg-background/70 backdrop-blur-xl">
-      <nav className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4">
-        <a href="#top" className="group flex items-center gap-2.5">
-          <span className="grid h-9 w-9 place-items-center rounded-xl bg-primary font-display text-sm font-bold text-primary-foreground shadow-[var(--shadow-glow)]">
-            RL
-          </span>
-          <span className="font-display text-sm font-semibold tracking-tight">Rocco Lavecchia</span>
-        </a>
-
-        <div className="hidden items-center gap-1 md:flex">
-          {NAV.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              className="rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
-            >
-              {item.label}
-            </a>
-          ))}
-          <a href="#contacto">
-            <Button size="sm" className="ml-2 gap-1.5">
-              Contacto <ArrowRight className="h-3.5 w-3.5" />
-            </Button>
-          </a>
-        </div>
-
-        <button
-          className="grid h-10 w-10 place-items-center rounded-lg border border-border text-foreground md:hidden"
-          onClick={() => setOpen((v) => !v)}
-          aria-label="Abrir menú"
-        >
-          <Menu className="h-5 w-5" />
-        </button>
-      </nav>
-
-      {open && (
-        <div className="border-t border-border bg-background px-5 py-3 md:hidden">
-          {NAV.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              onClick={() => setOpen(false)}
-              className="block rounded-lg px-3 py-2.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
-            >
-              {item.label}
-            </a>
-          ))}
-        </div>
-      )}
-    </header>
+    <a className="btn" href="/cv.pdf" download="CV-Rocco-Lavecchia.pdf">
+      Descargar CV
+    </a>
   );
 }
 
-/* ───────────────────────── Hero (Stack Flow) ───────────────────────── */
-const HERO_FLOW = [
-  { n: "01", title: "Python · FastAPI", detail: "API REST y reglas de negocio" },
-  { n: "02", title: "PostgreSQL", detail: "Modelo de datos e integridad GiST" },
-  { n: "03", title: "React · TypeScript", detail: "Interfaz y disponibilidad en vivo" },
-];
-
-function Hero() {
+function Sector({
+  id,
+  className,
+  children,
+}: {
+  id?: string | undefined;
+  className?: string;
+  children: ReactNode;
+}) {
   return (
-    <section id="top" className="relative mx-auto max-w-6xl px-5 pt-8 sm:pt-12">
-      <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[420px] grid-glow [mask-image:radial-gradient(ellipse_at_top,black,transparent_70%)] opacity-60" />
-      <div className="bento-cell relative overflow-hidden p-7 sm:p-10 lg:p-12">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/60 pb-5">
-          <span className="inline-flex items-center gap-2 text-xs font-medium text-muted-foreground">
-            <span className="h-2 w-2 rounded-full bg-emerald-400" aria-hidden="true" />
-            Busco mi primer rol · Full Stack Junior
-          </span>
-          <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-            perfil / 2026 · argentina → latam
-          </span>
-        </div>
-
-        <div className="mt-10 grid gap-10 lg:grid-cols-[1.1fr_.9fr] lg:items-center">
-          <div>
-            <p className="font-mono text-sm text-primary">{"// hola, soy"}</p>
-            <h1 className="mt-3 font-display text-5xl font-bold leading-[0.95] tracking-tight sm:text-7xl">
-              Rocco <span className="text-gradient">Lavecchia</span>
-            </h1>
-            <p className="mt-5 text-balance text-2xl font-medium text-muted-foreground sm:text-3xl">
-              Full Stack Junior · <span className="text-foreground">foco Backend Python</span>
-            </p>
-            <p className="mt-5 max-w-xl text-pretty text-sm leading-relaxed text-muted-foreground sm:text-base">
-              Construyo la API en Python con FastAPI y PostgreSQL y después la pantalla en React y
-              TypeScript. Graduado de la UTN, busco mi primera oportunidad en Argentina o remoto
-              para LatAm.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <a href="#proyectos">
-                <Button className="gap-1.5">
-                  Ver 3 casos <ArrowRight className="h-4 w-4" />
-                </Button>
-              </a>
-              <a href="#contacto">
-                <Button variant="outline" className="gap-1.5">
-                  Escribime <Mail className="h-4 w-4" />
-                </Button>
-              </a>
-            </div>
-            <p className="mt-6 font-mono text-[11px] text-muted-foreground">
-              3 casos en producción · 122 tests en TurnoGo · Graduado UTN
-            </p>
-          </div>
-
-          <div className="relative rounded-2xl border border-border bg-background/60 p-5 shadow-[var(--shadow-glow)] sm:p-6">
-            <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-              <span>stack / flow</span>
-              <span>01 → 03</span>
-            </div>
-
-            <div className="mt-6 space-y-5">
-              {HERO_FLOW.map((step, i) => (
-                <div key={step.n} className="relative flex gap-4">
-                  {i < HERO_FLOW.length - 1 && (
-                    <span
-                      className="absolute left-[13px] top-8 h-[calc(100%+4px)] w-px bg-gradient-to-b from-primary/60 to-transparent"
-                      aria-hidden="true"
-                    />
-                  )}
-                  <span className="relative z-10 grid h-7 w-7 shrink-0 place-items-center rounded-full border border-primary/40 bg-background font-mono text-[10px] text-primary">
-                    {step.n}
-                  </span>
-                  <div>
-                    <p className="text-sm font-medium">{step.title}</p>
-                    <p className="text-xs text-muted-foreground">{step.detail}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <div className="mt-6 rounded-xl border border-primary/20 bg-primary/5 p-4 font-mono text-xs">
-              <p className="text-primary">POST /api/turnos</p>
-              <p className="mt-1 text-foreground">201 Created</p>
-              <p className="mt-2 text-muted-foreground">// solapes: 0 · constraint GiST</p>
-            </div>
-
-            <div className="mt-4 flex flex-wrap gap-2 font-mono text-[10px] text-muted-foreground">
-              <span className="rounded-md bg-elevated px-2 py-1">122 tests</span>
-              <span className="rounded-md bg-elevated px-2 py-1">OTP</span>
-              <span className="rounded-md bg-elevated px-2 py-1">webhooks firmados</span>
-            </div>
-          </div>
-        </div>
-      </div>
+    <section id={id} className={className ? `sector ${className}` : "sector"}>
+      <div className="fly">{children}</div>
     </section>
   );
 }
 
-/* ───────────────────────── About (Decision Profile) ───────────────────────── */
-const ABOUT_PRINCIPLES = [
-  {
-    n: "01",
-    title: "Integridad en la base",
-    body: "En TurnoGo los turnos solapados se previenen con una constraint GiST, no solo con validación en la UI.",
-    tag: "TurnoGo",
-  },
-  {
-    n: "02",
-    title: "Reglas como datos",
-    body: "En TotalImport las alícuotas viven en YAML y se editan desde /api/config, sin redeploy.",
-    tag: "TotalImport",
-  },
-  {
-    n: "03",
-    title: "Contenido fuera del código",
-    body: "En JFR Tecno el catálogo se actualiza desde Sanity, separando el CMS de la interfaz.",
-    tag: "JFR Tecno",
-  },
-];
-
-function StackList({ items }: { items: TechItem[] }) {
+function Tags({ items }: { items: string[] }) {
   return (
-    <ul className="mt-4 space-y-1.5">
-      {items.map((item) => (
-        <li
-          key={item.name}
-          className="flex items-center rounded-lg border border-primary/30 bg-background/50 px-3 py-2"
-        >
-          <span className="text-xs font-medium text-foreground">{item.name}</span>
-        </li>
+    <ul className="tags">
+      {items.map((t) => (
+        <li key={t}>{t}</li>
       ))}
     </ul>
   );
 }
 
-function TechPill({ item, id }: { item: TechItem; id: string }) {
-  const detail = [item.note, item.projects?.join(" · ")].filter(Boolean).join(" — ");
+function ProjectSector({ project, id }: { project: Project; id?: string | undefined }) {
+  const gallery = project.images.length > 1;
 
   return (
-    <li className="group relative md:hover:z-10 md:focus-within:z-10">
-      <span
-        tabIndex={0}
-        aria-describedby={detail ? id : undefined}
-        className="inline-flex cursor-default items-center rounded-md border border-border bg-background/60 px-2 py-1 text-xs text-foreground outline-none transition-colors duration-200 motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        {item.name}
-      </span>
-      {detail ? (
-        <span
-          id={id}
-          className="mt-1 block text-[10px] leading-snug text-muted-foreground transition-opacity duration-200 motion-reduce:transition-none md:pointer-events-none md:absolute md:left-0 md:top-full md:z-20 md:mt-1 md:w-max md:max-w-64 md:rounded-lg md:border md:border-border md:bg-popover md:px-2 md:py-1.5 md:opacity-0 md:shadow-lg md:group-hover:opacity-100 md:group-focus-within:opacity-100"
-        >
-          {detail}
-        </span>
-      ) : null}
-    </li>
-  );
-}
-
-function StackCard({ group, primary = false }: { group: StackGroup; primary?: boolean }) {
-  const groupId = group.label.toLowerCase().replace(/\s+/g, "-");
-
-  return (
-    <div
-      className={`flex h-full flex-col rounded-2xl border p-5 sm:p-6 ${
-        primary ? "border-primary/40 bg-primary/5" : "border-border bg-background/40"
-      }`}
-    >
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-        <p
-          className={`font-mono text-[10px] uppercase tracking-widest ${
-            primary ? "text-primary" : "text-muted-foreground"
-          }`}
-        >
-          {primary && <span className="text-primary/70">core / </span>}
-          {group.label}
-        </p>
-        {group.description ? (
-          <span className="text-[10px] text-muted-foreground">{group.description}</span>
-        ) : null}
-      </div>
-      {primary ? (
-        <StackList items={group.items} />
-      ) : (
-        <ul className="mt-4 flex flex-wrap gap-x-1.5 gap-y-3">
-          {group.items.map((item, index) => (
-            <TechPill key={item.name} item={item} id={`stack-${groupId}-${index}`} />
-          ))}
-        </ul>
-      )}
-      {group.footnote ? (
-        <p className="mt-auto pt-3 text-[10px] leading-snug text-muted-foreground">
-          {group.footnote}
-        </p>
-      ) : null}
-    </div>
-  );
-}
-
-function Stack() {
-  const [backend, datos, frontend, herramientas] = CORE_STACK;
-
-  return (
-    <>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-display text-lg font-semibold">Stack</h3>
-        <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-          cada tecnología tiene al menos un proyecto detrás
-        </span>
-      </div>
-
-      <div className="mt-6 grid gap-3 md:grid-cols-2 lg:grid-cols-12 lg:grid-rows-2">
-        <div className="lg:col-span-5 lg:row-span-2">
-          <StackCard group={backend} primary />
-        </div>
-        <div className="lg:col-span-7">
-          <StackCard group={datos} />
-        </div>
-        <div className="lg:col-span-4">
-          <StackCard group={frontend} />
-        </div>
-        <div className="lg:col-span-3">
-          <StackCard group={herramientas} />
-        </div>
-      </div>
-
-      <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border pt-4">
-        <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-          también uso
-        </span>
-        <span className="text-xs text-muted-foreground">{ALSO_USED.join(" · ")}</span>
-      </div>
-    </>
-  );
-}
-
-function About() {
-  return (
-    <section id="sobre-mi" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-16">
-      <SectionHeading kicker="01" title="Sobre Mí" />
-
-      <div className="mt-8 grid gap-4 lg:grid-cols-[0.9fr_1.1fr]">
-        <div className="bento-cell p-7 sm:p-9">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-primary">
-            perfil / 01
-          </p>
-          <h3 className="mt-4 font-display text-3xl font-semibold tracking-tight">
-            Rocco Lavecchia
-          </h3>
-          <p className="mt-2 text-sm text-primary">Full Stack Junior · foco Backend Python</p>
-          <p className="mt-5 text-pretty text-sm leading-relaxed text-muted-foreground">
-            Graduado de la Tecnicatura Universitaria en Programación (UTN). Trabajo el modelo de
-            datos y la API en Python, FastAPI y PostgreSQL, y la interfaz en React y TypeScript.
-          </p>
-          <p className="mt-3 text-pretty text-sm leading-relaxed text-muted-foreground">
-            Busco mi primer rol en un equipo donde pueda aportar desde el primer día y seguir
-            creciendo en backend.
-          </p>
-          <div className="mt-6 flex flex-wrap gap-2">
-            <span className="rounded-lg border border-primary/30 bg-primary/5 px-3 py-1.5 font-mono text-[10px] uppercase tracking-wider text-primary">
-              Graduado UTN
-            </span>
-            <span className="rounded-lg border border-border bg-elevated/40 px-3 py-1.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-              Argentina · remoto LatAm
-            </span>
-          </div>
-        </div>
-
-        <div className="bento-cell p-7 sm:p-9">
-          <div className="flex items-center justify-between gap-3">
-            <h3 className="font-display text-xl font-semibold">Cómo pienso</h3>
-            <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-              3 decisiones
-            </span>
-          </div>
-
-          <div className="mt-6 space-y-4">
-            {ABOUT_PRINCIPLES.map((item) => (
-              <div
-                key={item.n}
-                className="rounded-xl border border-border bg-background/50 p-4 transition-colors hover:border-primary/40"
-              >
-                <div className="flex items-start gap-3">
-                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-primary/40 bg-background font-mono text-[10px] text-primary">
-                    {item.n}
-                  </span>
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <p className="text-sm font-medium">{item.title}</p>
-                      <span className="rounded-md bg-primary/10 px-2 py-0.5 font-mono text-[9px] uppercase tracking-wider text-primary">
-                        {item.tag}
-                      </span>
-                    </div>
-                    <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-                      {item.body}
-                    </p>
-                  </div>
-                </div>
-              </div>
+    <Sector id={id} className="proj">
+      <div className={`ficha ${project.plate}`}>
+        <div className="vis">
+          <div className={gallery ? "screen quad" : "screen"}>
+            <div className="bar" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+              <span>{new URL(project.url).host}</span>
+            </div>
+            {project.images.map((src, i) => (
+              <img
+                key={src}
+                src={src}
+                alt={
+                  gallery
+                    ? `Vista ${i + 1} del catálogo de ${project.name}`
+                    : `Captura de la aplicación ${project.name}`
+                }
+              />
             ))}
           </div>
         </div>
-      </div>
-
-      <div
-        id="habilidades"
-        className="mt-4 scroll-mt-20 rounded-2xl border border-border bg-elevated/20 p-6 sm:p-7"
-      >
-        <Stack />
-      </div>
-    </section>
-  );
-}
-
-/* ───────────────────────── Projects (Bento) ───────────────────────── */
-function Projects() {
-  const featured = PROJECTS.filter((p) => p.featured);
-  const others = PROJECTS.filter((p) => !p.featured);
-
-  return (
-    <section id="proyectos" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-16">
-      <SectionHeading kicker="02" title="Proyectos" />
-
-      {featured.length > 0 && (
-        <div className="mt-8">
-          <SubHeading kicker="★" title="Destacados" />
-          <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-6">
-            {featured.map((p) => (
-              <article
-                key={p.name}
-                className="bento-cell bento-cell-hover group relative flex flex-col gap-6 overflow-hidden p-6 sm:p-8 md:col-span-6 lg:flex-row lg:items-center"
-              >
-                <div className="pointer-events-none absolute inset-x-0 top-0 h-44 bg-gradient-to-b from-primary/15 to-transparent" />
-                <div className="flex flex-1 flex-col">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1 text-xs font-medium text-primary-foreground">
-                      <Star className="h-3.5 w-3.5 fill-current" /> Destacado
-                    </span>
-                    <span className="rounded-full bg-primary/15 px-3 py-1 text-xs font-medium text-primary">
-                      {p.tag}
-                    </span>
-                  </div>
-                  <h3 className="mt-5 font-display text-2xl font-semibold leading-snug sm:text-3xl">
-                    {p.name}
-                  </h3>
-                  <p className="mt-3 text-pretty text-sm leading-relaxed text-muted-foreground">
-                    {p.description}
-                  </p>
-                  <div className="mt-5 flex flex-wrap gap-2">
-                    {p.stack.map((t) => (
-                      <span
-                        key={t}
-                        className="rounded-lg border border-border bg-elevated/40 px-2.5 py-1 font-mono text-[11px] text-muted-foreground"
-                      >
-                        {t}
-                      </span>
-                    ))}
-                  </div>
-                  <div className="mt-6 flex flex-wrap items-center gap-3">
-                    <Link
-                      to="/proyectos/$slug"
-                      params={{ slug: p.slug! }}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-                    >
-                      Ver caso de estudio <ArrowRight className="h-4 w-4" />
-                    </Link>
-                    <a
-                      href={p.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-elevated/30 px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-primary/50 hover:text-primary"
-                    >
-                      Sitio web <ArrowUpRight className="h-3.5 w-3.5" />
-                    </a>
-                  </div>
-                </div>
-                <div className="relative overflow-hidden rounded-xl border border-border bg-elevated/30 lg:w-[42%] lg:shrink-0">
-                  {p.slug === "jfr" ? (
-                    <div className="grid h-52 grid-cols-2 gap-1.5 p-1.5 sm:h-60 lg:h-64">
-                      {JFR_IMAGES.map((src, index) => (
-                        <img
-                          key={src}
-                          src={src}
-                          alt={`Vista ${index + 1} del catálogo de JFR Tecno`}
-                          className="h-full w-full rounded-lg object-cover transition-transform duration-300 motion-reduce:transition-none group-hover:scale-[1.02]"
-                        />
-                      ))}
-                    </div>
-                  ) : (
-                    <img
-                      src={FEATURED_IMAGES[p.slug!] ?? turnoGo}
-                      alt={`Captura de la aplicación ${p.name}`}
-                      className="h-52 w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.02] sm:h-60 lg:h-64"
-                    />
-                  )}
-                </div>
-              </article>
-            ))}
+        <div className="info">
+          <p className="label">{project.sector}</p>
+          <h2>{project.name}</h2>
+          <p className="line">{project.tagline}</p>
+          <p>{project.description}</p>
+          {project.groups.map(([label, items]) => (
+            <div className="grp" key={label}>
+              <b>{label}</b>
+              <Tags items={items} />
+            </div>
+          ))}
+          <div className="foot">
+            <div className="acts">
+              <Link className="btn gold" to="/proyectos/$slug" params={{ slug: project.slug }}>
+                Ver caso de estudio
+              </Link>
+              <a className="btn" href={project.url} target="_blank" rel="noopener noreferrer">
+                Sitio web
+              </a>
+            </div>
+            <div className="ring" aria-hidden="true">
+              <b>{project.fact[0]}</b>
+              <small>{project.fact[1]}</small>
+            </div>
           </div>
         </div>
-      )}
-
-      <div className="mt-10">
-        <SubHeading kicker="—" title="Todos los proyectos" />
-        <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-6">
-          {others.map((p) => (
-            <article
-              key={p.name}
-              className="bento-cell bento-cell-hover group flex flex-col p-6 md:col-span-3"
-            >
-              <div className="flex items-center justify-between">
-                <span className="rounded-full bg-primary/15 px-3 py-1 text-xs font-medium text-primary">
-                  {p.tag}
-                </span>
-                <ArrowUpRight className="h-5 w-5 text-muted-foreground transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary" />
-              </div>
-              <h3 className="mt-5 font-display text-xl font-semibold leading-snug">{p.name}</h3>
-              <p className="mt-3 flex-1 text-pretty text-sm leading-relaxed text-muted-foreground">
-                {p.description}
-              </p>
-              <div className="mt-5 flex flex-wrap gap-2">
-                {p.stack.map((t) => (
-                  <span
-                    key={t}
-                    className="rounded-lg border border-border bg-elevated/40 px-2.5 py-1 font-mono text-[11px] text-muted-foreground"
-                  >
-                    {t}
-                  </span>
-                ))}
-              </div>
-              <a
-                href={p.href}
-                className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-primary transition-opacity hover:opacity-80"
-              >
-                Ver proyecto <ArrowRight className="h-3.5 w-3.5" />
-              </a>
-            </article>
-          ))}
-        </div>
       </div>
-    </section>
-  );
-}
-
-/* ───────────────────────── Contact ───────────────────────── */
-function Contact() {
-  return (
-    <section id="contacto" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-16">
-      <SectionHeading kicker="03" title="Contacto" />
-      <div className="bento-cell mt-8 p-7 sm:p-9">
-        <h3 className="font-display text-2xl font-semibold leading-snug sm:text-3xl">
-          ¿Necesitás backend y frontend en la misma persona?
-        </h3>
-        <p className="mt-3 max-w-xl text-pretty text-sm leading-relaxed text-muted-foreground">
-          Soy graduado de la UTN y busco mi primer rol como Full Stack Junior, con foco en backend
-          Python. Argentina — presencial, híbrido o remoto para LatAm.
-        </p>
-        <div className="mt-7 flex flex-wrap gap-3">
-          <a
-            href="mailto:roccolavecchia.rl@gmail.com?subject=Postulaci%C3%B3n%20Full%20Stack%20%E2%80%94%20Rocco%20Lavecchia"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            Escribime <Mail className="h-4 w-4" />
-          </a>
-          <a
-            href="https://www.linkedin.com/in/rocco-lavecchia-58089917a/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-elevated/30 px-4 py-2.5 text-sm font-medium transition-colors hover:border-primary/50 hover:text-primary"
-          >
-            LinkedIn <ArrowUpRight className="h-3.5 w-3.5" />
-          </a>
-          <a
-            href="https://github.com/lavecchiarocco"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-elevated/30 px-4 py-2.5 text-sm font-medium transition-colors hover:border-primary/50 hover:text-primary"
-          >
-            GitHub <ArrowUpRight className="h-3.5 w-3.5" />
-          </a>
-        </div>
-        <p className="mt-6 font-mono text-xs text-muted-foreground">roccolavecchia.rl@gmail.com</p>
-      </div>
-    </section>
-  );
-}
-
-/* ───────────────────────── Footer ───────────────────────── */
-function Footer() {
-  return (
-    <footer className="border-t border-border/60">
-      <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-5 py-8 sm:flex-row">
-        <div className="flex items-center gap-2.5">
-          <span className="grid h-8 w-8 place-items-center rounded-lg bg-primary font-display text-xs font-bold text-primary-foreground">
-            RL
-          </span>
-          <span className="text-sm text-muted-foreground">
-            © {new Date().getFullYear()} Rocco Lavecchia
-          </span>
-        </div>
-        <div className="flex items-center gap-4">
-          {SOCIALS.map((s) => {
-            const Icon = s.icon;
-            return (
-              <a
-                key={s.label}
-                href={s.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={s.label}
-                className="text-muted-foreground transition-colors hover:text-primary"
-              >
-                <Icon className="h-4.5 w-4.5" />
-              </a>
-            );
-          })}
-        </div>
-      </div>
-    </footer>
-  );
-}
-
-/* ───────────────────────── Helpers ───────────────────────── */
-function SectionHeading({ kicker, title }: { kicker: string; title: string }) {
-  return (
-    <div className="flex items-baseline gap-4">
-      <span className="font-mono text-sm text-primary">{kicker}</span>
-      <h2 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">{title}</h2>
-      <span className="ml-1 h-px flex-1 bg-border" />
-    </div>
-  );
-}
-
-function SubHeading({ kicker, title }: { kicker: string; title: string }) {
-  return (
-    <div className="flex items-baseline gap-3">
-      <span className="font-mono text-xs text-primary">{kicker}</span>
-      <h3 className="font-display text-xl font-semibold tracking-tight">{title}</h3>
-      <span className="ml-1 h-px flex-1 bg-border" />
-    </div>
+    </Sector>
   );
 }

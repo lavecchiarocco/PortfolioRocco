@@ -1,6 +1,7 @@
 import { Link, createFileRoute, redirect } from "@tanstack/react-router";
 import { ArrowLeft, ArrowUpRight, ExternalLink, Github, Globe } from "lucide-react";
 import { PROJECT_DETAILS, type ProjectSection } from "@/lib/project-details";
+import { Starfield } from "@/components/space/Starfield";
 import turnoGo from "@/assets/turnoGo.png";
 import totalImport1 from "@/assets/totalimport1.png";
 import totalImport2 from "@/assets/totalimport2.png";
@@ -42,7 +43,10 @@ function ProjectDetailPage() {
   const project = Route.useLoaderData();
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="relative isolate min-h-screen bg-background text-foreground">
+      <div className="pointer-events-none fixed inset-0 -z-10">
+        <Starfield />
+      </div>
       <header className="sticky top-0 z-50 border-b border-border/60 bg-background/70 backdrop-blur-xl">
         <nav className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4">
           <Link to="/" hash="proyectos" className="group flex items-center gap-2.5">
