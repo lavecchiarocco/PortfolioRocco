@@ -32,6 +32,7 @@ export const PROJECT_DETAILS: Record<string, ProjectDetail> = {
       "Zod",
       "Recharts",
       "jsPDF",
+      "GitHub Actions",
     ],
     links: [
       { label: "Sitio web", href: "https://calculadora-impuestos.vercel.app/" },
@@ -53,7 +54,7 @@ export const PROJECT_DETAILS: Record<string, ProjectDetail> = {
           "Régimen Simplificado — Pequeños envíos (Courier personal / Correo Argentino)",
           "Régimen Simplificado — Courier comercial (DIS)",
           "Régimen General — Importación definitiva",
-          "Alícuotas y topes configurables sin tocar código (/api/config)",
+          "Alícuotas y topes en un archivo YAML, separados del código",
         ],
       },
       {
@@ -61,14 +62,14 @@ export const PROJECT_DETAILS: Record<string, ProjectDetail> = {
         intro:
           "Vista del formulario principal y comparativa de regímenes con desglose de tributos.",
         bullets: [
-          "Formulario con cotización del proveedor, opciones avanzadas y búsqueda de dólar oficial",
+          "Formulario con cotización del proveedor, opciones avanzadas y valor del dólar automático",
           "Tarjetas de regímenes lado a lado con detalle expandible de cada tributo",
         ],
       },
       {
         title: "Arquitectura",
         intro:
-          "Monorepo con frontend en React + Vite y backend en FastAPI. El frontend consume la API REST con TanStack React Query, valida formularios con React Hook Form + Zod y renderiza gráficos con Recharts. El backend expone endpoints tipados con Pydantic, usa SQLAlchemy + Alembic para la configuración persistente y obtiene el tipo de cambio oficial automáticamente.",
+          "Monorepo con frontend en React + Vite y backend en FastAPI. El frontend consume la API REST con TanStack React Query, valida formularios con React Hook Form + Zod y renderiza gráficos con Recharts. El backend expone endpoints tipados con Pydantic y lee la configuración desde YAML. La cotización del dólar se obtiene de dolarapi.com.",
         bullets: [
           "React 19 + TypeScript + Vite (Frontend)",
           "FastAPI + Python 3.11+ (Backend)",
@@ -77,14 +78,14 @@ export const PROJECT_DETAILS: Record<string, ProjectDetail> = {
           "Recharts (Visualización de comparativas)",
           "jsPDF + jsPDF-AutoTable (Exportación PDF)",
           "Tailwind CSS (Estilos)",
-          "Pydantic + SQLAlchemy + Alembic (Backend)",
+          "Pydantic + YAML (Validación y configuración)",
         ],
       },
       {
         title: "Funcionalidades clave",
         bullets: [
           "Formulario completo: precio FOB, envío, seguro, cantidad, NCM, opciones DDP y organismo externo",
-          "Búsqueda automática del dólar oficial (BCRA) con fallback manual",
+          "Cotización automática del dólar MEP (dolarapi.com), con carga manual",
           "Comparativa visual de los 3 regímenes con tarjetas expandidas y detalle de tributos",
           "Selector de escenario (Conservador / Mínimo) y sensibilidad al dólar (+/- %)",
           "Exportación a PDF con el desglose completo de impuestos y totales",
@@ -94,19 +95,31 @@ export const PROJECT_DETAILS: Record<string, ProjectDetail> = {
       {
         title: "Diseño de API",
         intro:
-          "Endpoints REST versionados bajo /api. La configuración de alícuotas y topes se gestiona vía GET/PUT /api/config (YAML en disco, sin base de datos obligatoria). El cálculo principal es POST /api/calcular y devuelve el desglose por régimen, tributo y escenario. Incluye búsqueda de NCM y endpoint de tipo de cambio con actualización forzada.",
+          "Endpoints REST versionados bajo /api. La configuración de alícuotas y topes vive en YAML y se consulta en GET /api/config, de solo lectura; los cambios pasan por un pull request. El cálculo principal es POST /api/calcular y devuelve el desglose por régimen, tributo y escenario. Incluye búsqueda de NCM y endpoint de tipo de cambio con actualización forzada.",
       },
       {
         title: "Despliegue",
         intro:
-          "Frontend en Vercel (build estático + SSR opcional). Backend en Render (Docker) o cualquier plataforma que corra contenedores. Variables de entorno para CORS, origen del dólar y claves de config. La app funciona sin base de datos si solo se usa la config por defecto.",
+          "Frontend en Vercel (build estático + SSR opcional). Backend en Render. Variables de entorno para CORS, origen del dólar y claves de config. No necesita base de datos: la configuración vive en YAML.",
+      },
+      {
+        title: "CI/CD",
+        intro:
+          "Cada pull request corre los controles en GitHub Actions. Si alguno falla, el merge queda bloqueado. Al llegar a main se corren de nuevo y recién ahí se publica.",
+        bullets: [
+          "Backend: estilo con ruff y 45 tests con pytest",
+          "98% de cobertura en el motor de cálculo, con un mínimo exigido de 90%",
+          "Frontend: lint, chequeo de tipos y build",
+          "Rama main protegida: solo se llega con un pull request en verde",
+          "Vercel y Render configurados para publicar después del CI",
+        ],
       },
       {
         title: "Desafíos y Soluciones",
         cards: [
           {
             title: "Reglas que cambian según régimen y año",
-            body: "Modeladas como datos (YAML) y no como código. El backend carga la config al arranque y expone /api/config para consultar o actualizar sin redeploy.",
+            body: "Modeladas como datos (YAML) y no como código. El backend carga la config al arranque y la expone en /api/config, solo para consulta. Cada cambio de alícuota pasa por los tests antes de publicarse.",
           },
           {
             title: "Cálculos con muchos condicionales",
