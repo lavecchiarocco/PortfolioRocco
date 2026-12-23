@@ -131,9 +131,9 @@ const STACK: { group: string; code: string; items: [name: string, where: string]
     items: [
       ["Python", BOTH],
       ["FastAPI", BOTH],
-      ["SQLAlchemy", BOTH],
+      ["SQLAlchemy", "TurnoGo"],
       ["Pydantic", BOTH],
-      ["Alembic", "TotalImport"],
+      ["Alembic", "TurnoGo"],
     ],
   },
   {

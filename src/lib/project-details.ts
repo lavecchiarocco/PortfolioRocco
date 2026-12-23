@@ -62,14 +62,14 @@ export const PROJECT_DETAILS: Record<string, ProjectDetail> = {
         intro:
           "Vista del formulario principal y comparativa de regímenes con desglose de tributos.",
         bullets: [
-          "Formulario con cotización del proveedor, opciones avanzadas y búsqueda de dólar oficial",
+          "Formulario con cotización del proveedor, opciones avanzadas y valor del dólar automático",
           "Tarjetas de regímenes lado a lado con detalle expandible de cada tributo",
         ],
       },
       {
         title: "Arquitectura",
         intro:
-          "Monorepo con frontend en React + Vite y backend en FastAPI. El frontend consume la API REST con TanStack React Query, valida formularios con React Hook Form + Zod y renderiza gráficos con Recharts. El backend expone endpoints tipados con Pydantic, usa SQLAlchemy + Alembic para la configuración persistente y obtiene el tipo de cambio oficial automáticamente.",
+          "Monorepo con frontend en React + Vite y backend en FastAPI. El frontend consume la API REST con TanStack React Query, valida formularios con React Hook Form + Zod y renderiza gráficos con Recharts. El backend expone endpoints tipados con Pydantic y lee la configuración desde YAML. La cotización del dólar se obtiene de dolarapi.com.",
         bullets: [
           "React 19 + TypeScript + Vite (Frontend)",
           "FastAPI + Python 3.11+ (Backend)",
@@ -78,14 +78,14 @@ export const PROJECT_DETAILS: Record<string, ProjectDetail> = {
           "Recharts (Visualización de comparativas)",
           "jsPDF + jsPDF-AutoTable (Exportación PDF)",
           "Tailwind CSS (Estilos)",
-          "Pydantic + SQLAlchemy + Alembic (Backend)",
+          "Pydantic + YAML (Validación y configuración)",
         ],
       },
       {
         title: "Funcionalidades clave",
         bullets: [
           "Formulario completo: precio FOB, envío, seguro, cantidad, NCM, opciones DDP y organismo externo",
-          "Búsqueda automática del dólar oficial (BCRA) con fallback manual",
+          "Cotización automática del dólar MEP (dolarapi.com), con carga manual",
           "Comparativa visual de los 3 regímenes con tarjetas expandidas y detalle de tributos",
           "Selector de escenario (Conservador / Mínimo) y sensibilidad al dólar (+/- %)",
           "Exportación a PDF con el desglose completo de impuestos y totales",
@@ -100,7 +100,7 @@ export const PROJECT_DETAILS: Record<string, ProjectDetail> = {
       {
         title: "Despliegue",
         intro:
-          "Frontend en Vercel (build estático + SSR opcional). Backend en Render. Variables de entorno para CORS, origen del dólar y claves de config. La app funciona sin base de datos si solo se usa la config por defecto.",
+          "Frontend en Vercel (build estático + SSR opcional). Backend en Render. Variables de entorno para CORS, origen del dólar y claves de config. No necesita base de datos: la configuración vive en YAML.",
       },
       {
         title: "CI/CD",
