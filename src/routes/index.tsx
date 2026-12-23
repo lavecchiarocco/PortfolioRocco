@@ -60,7 +60,7 @@ const PROJECTS: Project[] = [
     name: "TotalImport",
     sector: "SECTOR 03 · BACKEND + FRONTEND",
     description:
-      "Compara en paralelo los 3 regímenes aduaneros para importar a Argentina. Motor de cálculo puro, alícuotas como YAML editables sin redeploy, dólar del BCRA con fallback y comparativa exportable a PDF.",
+      "Compara en paralelo los 3 regímenes aduaneros para importar a Argentina. Motor de cálculo puro con 45 tests, alícuotas en YAML y comparativa exportable a PDF. CI/CD con GitHub Actions: si un test falla, no se publica.",
     stack: [
       "React",
       "TypeScript",
@@ -71,6 +71,7 @@ const PROJECTS: Project[] = [
       "Zod",
       "Recharts",
       "jsPDF",
+      "GitHub Actions",
     ],
     url: "https://calculadora-impuestos.vercel.app/",
     images: [totalImport1],
@@ -82,6 +83,7 @@ const PROJECTS: Project[] = [
         "Frontend",
         ["React", "TypeScript", "Tailwind CSS", "TanStack Query", "Zod", "Recharts", "jsPDF"],
       ],
+      ["CI/CD", ["GitHub Actions"]],
     ],
     fact: ["3", "regímenes"],
   },
@@ -158,6 +160,7 @@ const STACK: { group: string; code: string; items: [name: string, where: string]
     code: "H",
     items: [
       ["Git", ""],
+      ["GitHub Actions", "CI/CD — TotalImport"],
       ["Vercel", "JFR Tecno · iTecnología"],
       ["Sanity", "JFR Tecno"],
     ],
@@ -179,7 +182,7 @@ const DECISIONS = [
   [
     "TotalImport",
     "Reglas como datos",
-    "En TotalImport las alícuotas viven en YAML y se editan desde /api/config, sin redeploy.",
+    "En TotalImport las alícuotas viven en YAML, separadas del código, y cada cambio pasa por los tests antes de publicarse.",
   ],
   [
     "JFR Tecno",
